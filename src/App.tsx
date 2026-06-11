@@ -5,11 +5,23 @@ import { FilterBar, type FilterKey } from "./components/FilterBar";
 import { MatchGrid } from "./components/MatchGrid";
 import { MatchDetail } from "./components/MatchDetail";
 import { StadiumGoo } from "./components/StadiumGoo";
+import { IntroLoader } from "./components/IntroLoader";
+
+const INTRO_KEY = "gs_intro_seen";
 
 export default function App() {
   const { matches, controls } = useEngine();
   const [filter, setFilter] = useState<FilterKey>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Show the intro banner only on the first load of a session.
+  const [showIntro, setShowIntro] = useState(
+    () => sessionStorage.getItem(INTRO_KEY) === null,
+  );
+
+  const dismissIntro = () => {
+    sessionStorage.setItem(INTRO_KEY, "1");
+    setShowIntro(false);
+  };
 
   const counts = useMemo(() => {
     const c: Record<FilterKey, number> = {
@@ -38,6 +50,7 @@ export default function App() {
 
   return (
     <>
+      {showIntro && <IntroLoader onFinish={dismissIntro} />}
       <div className="pitch-bg" />
       <StadiumGoo />
       <div className="app">
